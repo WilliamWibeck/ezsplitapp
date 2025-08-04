@@ -1,6 +1,6 @@
 import '~/global.css';
 
-import { DarkTheme, DefaultTheme, Theme, ThemeProvider } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer, Theme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as React from 'react';
@@ -42,13 +42,14 @@ export default function RootLayout() {
         <Stack.Screen
           name='index'
           options={{
-            title: 'Starter Base',
+            title: 'EzSplit',
             headerRight: () => <ThemeToggle />,
           }}
-        />
+          />
       </Stack>
       <PortalHost />
     </ThemeProvider>
+
   );
 }
 

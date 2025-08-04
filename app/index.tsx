@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { View } from 'react-native';
-import Animated, { FadeInUp, FadeOutDown, LayoutAnimationConfig } from 'react-native-reanimated';
+import { View, } from 'react-native';
+import Animated, { FadeInUp, FadeOutDown, LayoutAnimationConfig, } from 'react-native-reanimated';
 import { Info } from '~/lib/icons/Info';
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar';
 import { Button } from '~/components/ui/button';
@@ -15,81 +15,118 @@ import {
 import { Progress } from '~/components/ui/progress';
 import { Text } from '~/components/ui/text';
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip';
+import { Stack } from 'expo-router';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '~/components/ui/accordion';
+import { useState } from 'react';
 
-const GITHUB_AVATAR_URI =
-  'https://i.pinimg.com/originals/ef/a2/8d/efa28d18a04e7fa40ed49eeb0ab660db.jpg';
+
+type Person = {
+  personId: string;
+  name: string;
+  owedAmount: number;
+  owesAmount: number;
+};
+
+type Group = {
+  id: string;
+  name: string;
+  persons: Person[]; // Array of Person objects
+  total: number;
+};
 
 export default function Screen() {
-  const [progress, setProgress] = React.useState(78);
+  const [groups, setGroups] = useState<Group[]>([
+    {
+      id: 'group-1',
+      name: 'Family Vacation',
+      persons: [
+        { personId: 'p1', name: 'Alice', owedAmount: 50, owesAmount: 0 },
+        { personId: 'p2', name: 'Bob', owedAmount: 0, owesAmount: 30 },
+        { personId: 'p3', name: 'Charlie', owedAmount: 20, owesAmount: 0 },
+      ],
+      total: 70,
+    },
+    {
+      id: 'group-2',
+      name: 'Weekend Getaway',
+      persons: [
+        { personId: 'p4', name: 'David', owedAmount: 0, owesAmount: 75 },
+        { personId: 'p5', name: 'Eve', owedAmount: 100, owesAmount: 0 },
+      ],
+      total: 25,
+    },
+    {
+      id: 'group-3',
+      name: 'Project Team Lunch',
+      persons: [
+        { personId: 'p6', name: 'Frank', owedAmount: 15, owesAmount: 0 },
+        { personId: 'p7', name: 'Grace', owedAmount: 0, owesAmount: 15 },
+      ],
+      total: 0, // Balanced group
+    },
+  ]);
 
-  function updateProgressValue() {
-    setProgress(Math.floor(Math.random() * 100));
-  }
+  const handleRemoveGroup = (groupIdToRemove: string) => {
+    // Filter out the group with the matching ID to create a new array
+    const updatedGroups = groups.filter(group => group.id !== groupIdToRemove);
+    // Update the state with the new array
+    setGroups(updatedGroups);
+  };
+
   return (
     <View className='flex-1 justify-center items-center gap-5 p-6 bg-secondary/30'>
-      <Card className='w-full max-w-sm p-6 rounded-2xl'>
-        <CardHeader className='items-center'>
-          <Avatar alt="Rick Sanchez's Avatar" className='w-24 h-24'>
-            <AvatarImage source={{ uri: GITHUB_AVATAR_URI }} />
-            <AvatarFallback>
-              <Text>RS</Text>
-            </AvatarFallback>
-          </Avatar>
-          <View className='p-3' />
-          <CardTitle className='pb-2 text-center'>Rick Sanchez</CardTitle>
-          <View className='flex-row'>
-            <CardDescription className='text-base font-semibold'>Scientist</CardDescription>
-            <Tooltip delayDuration={150}>
-              <TooltipTrigger className='px-2 pb-0.5 active:opacity-50'>
-                <Info size={14} strokeWidth={2.5} className='w-4 h-4 text-foreground/70' />
-              </TooltipTrigger>
-              <TooltipContent className='py-2 px-4 shadow'>
-                <Text className='native:text-lg'>Freelance</Text>
-              </TooltipContent>
-            </Tooltip>
-          </View>
-        </CardHeader>
-        <CardContent>
-          <View className='flex-row justify-around gap-3'>
-            <View className='items-center'>
-              <Text className='text-sm text-muted-foreground'>Dimension</Text>
-              <Text className='text-xl font-semibold'>C-137</Text>
-            </View>
-            <View className='items-center'>
-              <Text className='text-sm text-muted-foreground'>Age</Text>
-              <Text className='text-xl font-semibold'>70</Text>
-            </View>
-            <View className='items-center'>
-              <Text className='text-sm text-muted-foreground'>Species</Text>
-              <Text className='text-xl font-semibold'>Human</Text>
-            </View>
-          </View>
-        </CardContent>
-        <CardFooter className='flex-col gap-3 pb-0'>
-          <View className='flex-row items-center overflow-hidden'>
-            <Text className='text-sm text-muted-foreground'>Productivity:</Text>
-            <LayoutAnimationConfig skipEntering>
-              <Animated.View
-                key={progress}
-                entering={FadeInUp}
-                exiting={FadeOutDown}
-                className='w-11 items-center'
-              >
-                <Text className='text-sm font-bold text-sky-600'>{progress}%</Text>
-              </Animated.View>
-            </LayoutAnimationConfig>
-          </View>
-          <Progress value={progress} className='h-2' indicatorClassName='bg-sky-600' />
-          <View />
-          <Button
-            variant='outline'
-            className='shadow shadow-foreground/5'
-            onPress={updateProgressValue}
-          >
-            <Text>Update</Text>
-          </Button>
-        </CardFooter>
-      </Card>
+      {groups.length > 0 ? (
+        <Accordion
+          type='multiple'
+          collapsible
+          // You can set default values if you want some accordions open initially
+          // defaultValue={groups.map(group => group.id)} // Example: open all by default
+          className='w-full max-w-sm native:max-w-md'
+        >
+          {groups.map((group) => (
+            <AccordionItem key={group.id} value={group.id} className="mb-2 rounded-lg overflow-hidden bg-white shadow-md">
+              <AccordionTrigger className="p-4 flex-row justify-between items-center bg-gray-100 rounded-t-lg">
+                <Text className="text-lg font-semibold text-gray-800">{group.name}</Text>
+                <Text className={`text-base font-bold ${group.total > 0 ? 'text-green-600' : group.total < 0 ? 'text-red-600' : 'text-gray-500'}`}>
+                  Total: ${group.total.toFixed(2)}
+                </Text>
+                <Button
+                    variant="destructive" // Assuming your Button component has a 'destructive' variant for styling
+                    size="sm" // Assuming your Button component has a 'sm' size
+                    onPress={() => handleRemoveGroup(group.id)} // Use onPress for React Native buttons
+                    className="ml-2 px-3 py-1 rounded-md" // Tailwind classes for button styling
+                  >
+                    <Text className="text-white text-sm">Remove</Text>
+                  </Button>
+              </AccordionTrigger>
+              <AccordionContent className="p-4 border-t border-gray-200">
+                {group.persons.length > 0 ? (
+                  group.persons.map((person) => (
+                    <View key={person.personId} className="flex-row justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                      <Text className="text-base text-gray-700">{person.name}</Text>
+                      <View className="flex-row gap-2">
+                        {person.owedAmount > 0 && (
+                          <Text className="text-green-600 font-medium">Owed: ${person.owedAmount.toFixed(2)}</Text>
+                        )}
+                        {person.owesAmount > 0 && (
+                          <Text className="text-red-600 font-medium">Owes: ${person.owesAmount.toFixed(2)}</Text>
+                        )}
+                        {person.owedAmount === 0 && person.owesAmount === 0 && (
+                          <Text className="text-gray-500">Balanced</Text>
+                        )}
+                      </View>
+                    </View>
+                  ))
+                ) : (
+                  <Text className="text-gray-500 italic">No persons in this group.</Text>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      ) : (
+        <Text className="text-gray-600 text-lg">No groups to display. Add some data!</Text>
+      )}
     </View>
   );
 }
